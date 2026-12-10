@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfileController;
@@ -25,4 +26,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     Route::put('profile', [ProfileController::class, 'update']);
     Route::post('profile/avatar', [ProfileController::class, 'avatar']);
+
+    Route::get('destinations', [DestinationController::class, 'index']);
+    Route::get('destinations/{slug}', [DestinationController::class, 'show'])
+        ->where('slug', '[a-z0-9\-]+');
 });
