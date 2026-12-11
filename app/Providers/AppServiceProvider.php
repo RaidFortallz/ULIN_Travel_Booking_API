@@ -47,5 +47,9 @@ class AppServiceProvider extends ServiceProvider
     );
     });
 
+    RateLimiter::for('admin', function (Request $request) {
+    return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+    });
+
     }
 }

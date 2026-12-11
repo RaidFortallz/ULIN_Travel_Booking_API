@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\Admin\AdminDestinationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\EmailVerificationController;
@@ -30,4 +32,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('destinations', [DestinationController::class, 'index']);
     Route::get('destinations/{slug}', [DestinationController::class, 'show'])
         ->where('slug', '[a-z0-9\-]+');
+
+    Route::prefix('admin')->middleware(['admin', 'throttle:admin'])->group(function () {
+    Route::get('summary', [AdminDashboardController::class, 'summary']);
+    Route::post('destinations', [AdminDestinationController::class, 'store']);
+});
 });

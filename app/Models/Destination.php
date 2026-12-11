@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Destination extends Model
 {
+    public const IMAGE_EXTENSIONS = ['webp', 'jpg', 'jpeg', 'png'];
     protected $fillable = [
          'slug',
         'name',
@@ -49,8 +50,35 @@ class Destination extends Model
 
         $disk = Storage::disk('public');
 
-        return $disk->exists($path) ? $disk->url($path) : null;
+        foreach (self::candidatePaths($path) as $candidate) {
+        if ($disk->exists($candidate)) {
+            return $disk->url($candidate);
+        }
     }
 
+    return null;
+
+        
+    }
+
+     private static function candidatePaths(string $path): array
+     {
+        $info = pathinfo($path);
+        $extension = strtolower($info['extension'] ?? '');
+        $directory = (isset($info['dirname']) && $info['dirname'] !== '.')
+            ? $info['dirname'].'/'
+            : '';
+
+        if (in_array($extension, self::IMAGE_EXTENSIONS, true)) {
+            $base = $directory.$info['filename'];
+
+            return array_values(array_unique([
+                $path,
+                ...array_map(fn ($ext) => "{$base}.{$ext}", self::IMAGE_EXTENSIONS),
+            ]));
+    }
+
+        return array_map(fn ($ext) => "{$path}.{$ext}", self::IMAGE_EXTENSIONS);
+    }
 
 }

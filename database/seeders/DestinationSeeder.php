@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Destination;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 class DestinationSeeder extends Seeder
 {
@@ -156,19 +157,48 @@ class DestinationSeeder extends Seeder
             $slug = $item['slug'];
 
             $destination = Destination::updateOrCreate(
-                ['slug' => $slug],
-                $item + ['cover_image' => "destinations/{$slug}.jpg", 'is_active' => true]
-            );
+              ['slug' => $slug],
+              $item + ['cover_image' => $this->coverPath($slug), 'is_active' => true]
+        );
 
             $destination->photos()->delete();
 
-            foreach ([1, 2, 3] as $order) {
-                $destination->photos()->create([
-                    'path' => "destinations/{$slug}-{$order}.jpg",
-                    'sort_order' => $order,
-                ]);
-            }
+            foreach ($this->photoPaths($slug) as $order => $path) {
+            $destination->photos()->create([
+                'path' => $path,
+                'sort_order' => $order,
+            ]);
+        }
 
         }
     }
+
+    private function coverPath(string $slug): string
+{
+    foreach (Destination::IMAGE_EXTENSIONS as $extension) {
+        $path = "destinations/{$slug}.{$extension}";
+
+        if (Storage::disk('public')->exists($path)) {
+            return $path;
+        }
+    }
+
+    return "destinations/{$slug}";
+}
+
+private function photoPaths(string $slug): array
+{
+    $pattern = '/^'.preg_quote($slug, '/').'-(\d+)\.(webp|jpe?g|png)$/i';
+    $found = [];
+
+    foreach (Storage::disk('public')->files('destinations') as $file) {
+        if (preg_match($pattern, basename($file), $matches)) {
+            $found[(int) $matches[1]] = $file;
+        }
+    }
+
+    ksort($found);
+
+    return $found;
+}
 }

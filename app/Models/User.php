@@ -42,4 +42,9 @@ class User extends Authenticatable
     {
         $this->forceFill(['email_verified_at' => now()])->save();
     }
+
+    public function isAdmin(): bool
+    {
+    return $this->role === 'admin';
+    }
 }
