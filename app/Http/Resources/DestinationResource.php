@@ -20,7 +20,10 @@ class DestinationResource extends JsonResource
             'category' => $this->category,
             'rating' => $this->rating,
             'reviews_count' => $this->reviews_count,
+            'ticket_price' => $this->ticket_price,
             'cover_url' => Destination::publicUrl($this->cover_image),
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
         ];
     }
 }
