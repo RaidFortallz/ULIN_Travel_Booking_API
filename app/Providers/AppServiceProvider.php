@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Destination;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -50,6 +52,8 @@ class AppServiceProvider extends ServiceProvider
     RateLimiter::for('admin', function (Request $request) {
     return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
     });
+
+    Relation::morphMap(['destination' => Destination::class]);
 
     }
 }

@@ -17,6 +17,7 @@ class Destination extends Model
         'category',
         'description',
         'ticket_price',
+        'daily_capacity',
         'rating',
         'reviews_count',
         'latitude',
@@ -34,12 +35,28 @@ class Destination extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'is_active' => 'boolean',
+            'daily_capacity' => 'integer',
         ];
     }
 
     public function photos(): HasMany
     {
         return $this->hasMany(DestinationPhoto::class)->orderBy('sort_order');
+    }
+
+    public function ticketTypes(): HasMany
+    {
+        return $this->hasMany(DestinationTicketType::class)->orderBy('sort_order');
+    }
+
+    public function addons(): HasMany
+    {
+        return $this->hasMany(DestinationAddon::class)->orderBy('sort_order');
+    }
+
+    public function availabilities(): HasMany
+    {
+        return $this->hasMany(DestinationAvailability::class);
     }
 
     public static function publicUrl(?string $path): ?string
