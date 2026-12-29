@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('bookings:expire')->everyMinute()->withoutOverlapping();
 Schedule::command('bookings:complete')->dailyAt('00:10')->timezone(config('booking.timezone'));
+Schedule::command('bookings:remind')->everyMinute()->withoutOverlapping();

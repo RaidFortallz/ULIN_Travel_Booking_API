@@ -35,4 +35,9 @@ return [
     'signature_secret_key' => env('MIDTRANS_SIGNATURE_SECRET_KEY'),
     ],
 
+    'firebase' => [
+    'project_id' => env('FIREBASE_PROJECT_ID'),
+    'credentials' => env('FIREBASE_CREDENTIALS'),
+    ],
+
 ];

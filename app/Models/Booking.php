@@ -43,6 +43,8 @@ class Booking extends Model
         'cancelled_at',
         'used_at',
         'needs_refund',
+        'reminder_sent_at',
+        'payment_reminder_sent_at'
     ];
 
     protected function casts(): array
@@ -59,6 +61,8 @@ class Booking extends Model
             'cancelled_at' => 'datetime',
             'used_at' => 'datetime',
             'needs_refund' => 'boolean',
+            'reminder_sent_at' => 'datetime',
+            'payment_reminder_sent_at' => 'datetime',
         ];
     }
 

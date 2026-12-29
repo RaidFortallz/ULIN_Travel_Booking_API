@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\BookingOptionsController;
 use App\Http\Controllers\Api\BookingQuoteController;
 use App\Http\Controllers\Api\DestinationController;
+use App\Http\Controllers\Api\DeviceTokenController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\MidtransWebhookController;
 use App\Http\Controllers\Api\PasswordResetController;
@@ -45,9 +46,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::put('profile', [ProfileController::class, 'update']);
     Route::post('profile/avatar', [ProfileController::class, 'avatar']);
 
+    Route::post('devices', [DeviceTokenController::class, 'store'])
+          ->middleware('throttle:30,1');
+    Route::delete('devices', [DeviceTokenController::class, 'destroy']);
+
     Route::get('destinations', [DestinationController::class, 'index']);
     Route::get('destinations/{slug}', [DestinationController::class, 'show'])
-        ->where('slug', '[a-z0-9\-]+');
+          ->where('slug', '[a-z0-9\-]+');
 
     Route::middleware('verified.email')->group(function () {
         Route::get('destinations/{slug}/booking-options', [BookingOptionsController::class, 'show'])

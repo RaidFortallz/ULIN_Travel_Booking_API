@@ -3,18 +3,23 @@
 namespace App\Services\Booking;
 
 use App\Models\Booking;
+use App\Services\Notification\BookingNotifier;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class BookingLifecycle
 {
-    public function __construct(private BookingQuota $quota)
-    {
+    public function __construct(
+        private BookingQuota $quota,
+        private BookingNotifier $notifier,
+    ) {
     }
 
     public function confirm(int $bookingId, ?Carbon $paidAt = null): Booking
     {
-        return DB::transaction(function () use ($bookingId, $paidAt) {
+        $newlyConfirmed = false;
+
+        $booking = DB::transaction(function () use ($bookingId, $paidAt, &$newlyConfirmed) {
             $booking = Booking::query()->whereKey($bookingId)->lockForUpdate()->firstOrFail();
 
             if (in_array($booking->status, [Booking::CONFIRMED, Booking::COMPLETED], true)) {
@@ -28,6 +33,8 @@ class BookingLifecycle
                     'expires_at' => null,
                 ])->save();
 
+                $newlyConfirmed = true;
+
                 return $booking;
             }
 
@@ -38,6 +45,8 @@ class BookingLifecycle
                     'cancelled_at' => null,
                     'expires_at' => null,
                 ])->save();
+
+                $newlyConfirmed = true;
             } else {
                 $booking->forceFill([
                     'needs_refund' => true,
@@ -47,6 +56,12 @@ class BookingLifecycle
 
             return $booking;
         });
+
+        if ($newlyConfirmed) {
+            $this->notifier->confirmed($booking);
+        }
+
+        return $booking;
     }
 
     public function expire(int $bookingId): Booking
