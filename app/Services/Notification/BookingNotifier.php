@@ -3,6 +3,7 @@
 namespace App\Services\Notification;
 
 use App\Models\Booking;
+use App\Models\UserNotification;
 use Throwable;
 
 class BookingNotifier
@@ -57,9 +58,18 @@ class BookingNotifier
                 return;
             }
 
-            app(FcmService::class)->sendToUser($user, $title, $body, [
+            $notification = UserNotification::query()->create([
+                'user_id' => $user->id,
+                'type' => $type,
+                'title' => $title,
+                'body' => $body,
+                'data' => ['booking_code' => $booking->code],
+            ]);
+
+            $this->fcm->sendToUser($user, $title, $body, [
                 'type' => $type,
                 'booking_code' => $booking->code,
+                'notification_id' => $notification->id,
             ]);
         } catch (Throwable $e) {
             report($e);

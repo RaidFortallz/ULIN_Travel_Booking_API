@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Models\UserNotification;
 use App\Services\Notification\FcmService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -29,11 +30,22 @@ class TestPush extends Command
             return self::FAILURE;
         }
 
+        $notification = UserNotification::query()->create([
+            'user_id' => $user->id,
+            'type' => 'test',
+            'title' => 'Ulin test',
+            'body' => 'Push notifications are working.',
+            'data' => [],
+        ]);
+
         $devices = $user->deviceTokens()->count();
-        $sent = $fcm->sendToUser($user, 'Ulin test', 'Push notifications are working.', ['type' => 'test']);
+        $sent = $fcm->sendToUser($user, 'Ulin test', 'Push notifications are working.', [
+            'type' => 'test',
+            'notification_id' => $notification->id,
+        ]);
 
         $this->info("Sent to {$sent} of {$devices} device(s).");
 
         return self::SUCCESS;
-    }
+        }
 }

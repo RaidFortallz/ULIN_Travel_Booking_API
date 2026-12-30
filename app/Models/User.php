@@ -50,7 +50,12 @@ class User extends Authenticatable
     }
 
     public function deviceTokens(): HasMany
-{
+    {
     return $this->hasMany(DeviceToken::class);
-}
+    }
+
+    public function inbox(): HasMany
+    {
+    return $this->hasMany(UserNotification::class)->latest('id');
+    }
 }

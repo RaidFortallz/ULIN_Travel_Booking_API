@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\DeviceTokenController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\MidtransWebhookController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('devices', [DeviceTokenController::class, 'store'])
           ->middleware('throttle:30,1');
     Route::delete('devices', [DeviceTokenController::class, 'destroy']);
+
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::get('notifications/summary', [NotificationController::class, 'summary']);
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll']);
+    Route::post('notifications/{id}/read', [NotificationController::class, 'read'])
+         ->whereNumber('id');
 
     Route::get('destinations', [DestinationController::class, 'index']);
     Route::get('destinations/{slug}', [DestinationController::class, 'show'])
