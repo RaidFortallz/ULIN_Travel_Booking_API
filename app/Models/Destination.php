@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Storage;
 
 class Destination extends Model
@@ -57,6 +58,11 @@ class Destination extends Model
     public function availabilities(): HasMany
     {
         return $this->hasMany(DestinationAvailability::class);
+    }
+
+    public function bookings(): MorphMany
+    {
+        return $this->morphMany(Booking::class, 'bookable');
     }
 
     public static function publicUrl(?string $path): ?string

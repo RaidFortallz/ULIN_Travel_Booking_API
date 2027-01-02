@@ -85,7 +85,20 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     });
 
     Route::prefix('admin')->middleware(['admin', 'throttle:admin'])->group(function () {
-        Route::get('summary', [AdminDashboardController::class, 'summary']);
-        Route::post('destinations', [AdminDestinationController::class, 'store']);
-    });
+    Route::get('summary', [AdminDashboardController::class, 'summary']);
+
+    Route::get('destinations', [AdminDestinationController::class, 'index']);
+    Route::post('destinations', [AdminDestinationController::class, 'store']);
+
+    Route::get('destinations/{slug}', [AdminDestinationController::class, 'show'])
+        ->where('slug', '[a-z0-9\-]+');
+    Route::post('destinations/{slug}', [AdminDestinationController::class, 'update'])
+        ->where('slug', '[a-z0-9\-]+');
+    Route::post('destinations/{slug}/archive', [AdminDestinationController::class, 'archive'])
+        ->where('slug', '[a-z0-9\-]+');
+    Route::post('destinations/{slug}/restore', [AdminDestinationController::class, 'restore'])
+        ->where('slug', '[a-z0-9\-]+');
+    Route::delete('destinations/{slug}', [AdminDestinationController::class, 'destroy'])
+        ->where('slug', '[a-z0-9\-]+');
+});
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -13,8 +14,12 @@ class AdminDashboardController extends Controller
     {
         return response()->json([
             'data' => [
-                'destinations' => Destination::where('is_active', true)->count(),
-                'users' => User::where('role', 'user')->count(),
+                'destinations' => Destination::query()->where('is_active', true)->count(),
+                'archived' => Destination::query()->where('is_active', false)->count(),
+                'users' => User::query()->where('role', 'user')->count(),
+                'bookings' => Booking::query()
+                    ->whereIn('status', [Booking::CONFIRMED, Booking::COMPLETED])
+                    ->count(),
             ],
         ]);
     }
